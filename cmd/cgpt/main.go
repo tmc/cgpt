@@ -50,6 +50,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"time"
 
 	"github.com/spf13/pflag"
@@ -205,6 +206,7 @@ func initFlags(args []string, stdin io.Reader) (cgpt.RunOptions, *pflag.FlagSet,
 	}
 
 	showAdvancedUsage := fs.String("show-advanced-usage", "", "Show advanced usage examples (comma separated list of sections, or 'all')")
+	version := fs.Bool("version", false, "Display version information and exit")
 	help := fs.BoolP("help", "h", false, "Display help information")
 
 	fs.MarkHidden("stream-output")
@@ -227,6 +229,15 @@ func initFlags(args []string, stdin io.Reader) (cgpt.RunOptions, *pflag.FlagSet,
 	err := fs.Parse(args[1:])
 	if err != nil {
 		return opts, fs, err
+	}
+
+	if *version {
+		v := "(devel)"
+		if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" {
+			v = info.Main.Version
+		}
+		fmt.Println("cgpt version", v)
+		return opts, fs, pflag.ErrHelp
 	}
 
 	if *help {
