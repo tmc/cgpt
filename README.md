@@ -4,7 +4,7 @@ cgpt is a command-line tool for interacting with Large Language Models (LLMs) us
 
 ## Features
 
-- Supports multiple backends: Anthropic, OpenAI, Ollama, and Google AI
+- Supports multiple backends: Anthropic, OpenAI, Ollama, Google AI, and TrustedRouter
 - Interactive mode for continuous conversations
 - Streaming output
 - History management with automatic metadata tracking
@@ -27,6 +27,7 @@ cgpt provides sophisticated session history management:
   - Anthropic API key
   - OpenAI API key
   - Google AI API key
+  - [TrustedRouter API key](https://trustedrouter.com/console/api-keys?utm_source=cgpt)
 
 ## Installation
 
@@ -109,6 +110,9 @@ export OPENAI_API_KEY='your-key-here'
 
 # Google AI
 export GOOGLE_API_KEY='your-key-here'
+
+# TrustedRouter
+export TRUSTEDROUTER_API_KEY='your-key-here'
 ```
 
 For persistent configuration, add these to your shell's configuration file (~/.bashrc, ~/.zshrc, etc.).
@@ -174,6 +178,9 @@ cgpt -c
 
 # Use a specific backend and model
 cgpt -b openai -m gpt-4 -i "Translate 'Hello, world!' to French"
+
+# Use TrustedRouter with any model from https://api.trustedrouter.com/v1/models
+cgpt -b trustedrouter -m openai/gpt-5.6-luna -i "Explain quantum computing"
 
 # Save conversation history
 cgpt -H auto -i "Explain quantum computing"

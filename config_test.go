@@ -15,6 +15,7 @@ func TestBackendDefaultModel(t *testing.T) {
 	t.Setenv("OPENAI_API_KEY", "")
 	t.Setenv("GOOGLE_API_KEY", "")
 	t.Setenv("OPENROUTER_API_KEY", "")
+	t.Setenv("TRUSTEDROUTER_API_KEY", "")
 	t.Setenv("CGPT_BACKEND", "dummy")
 
 	def := Config{Stream: true, MaxTokens: 4096, Temperature: 0.05}

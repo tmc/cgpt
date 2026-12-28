@@ -2,6 +2,7 @@ package cgpt
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -75,6 +76,23 @@ var modelConstructors = map[string]modelConstructor{
 
 		return openai.New(options...)
 	},
+	"trustedrouter": func(cfg *Config, mo *inferenceProviderOptions) (llms.Model, error) {
+		// Without a token langchaingo reads OPENAI_API_KEY, which must not be sent here.
+		if cfg.TrustedRouterAPIKey == "" {
+			return nil, errors.New("missing the TrustedRouter API key, set it in the TRUSTEDROUTER_API_KEY environment variable")
+		}
+		httpClient := mo.httpClient
+		if httpClient == nil {
+			httpClient = http.DefaultClient
+		}
+
+		return openai.New(
+			openai.WithModel(cfg.Model),
+			openai.WithBaseURL("https://api.trustedrouter.com/v1"),
+			openai.WithToken(cfg.TrustedRouterAPIKey),
+			openai.WithHTTPClient(titledClient{httpClient}),
+		)
+	},
 	"anthropic": func(cfg *Config, mo *inferenceProviderOptions) (llms.Model, error) {
 		options := []anthropic.Option{anthropic.WithModel(cfg.Model)}
 		if cfg.AnthropicAPIKey != "" {
@@ -108,4 +126,14 @@ var modelConstructors = map[string]modelConstructor{
 	"dummy": func(cfg *Config, mo *inferenceProviderOptions) (llms.Model, error) {
 		return NewDummyBackend()
 	},
+}
+
+// titledClient sends the app name along with each request.
+type titledClient struct {
+	*http.Client
+}
+
+func (c titledClient) Do(req *http.Request) (*http.Response, error) {
+	req.Header.Set("X-Title", "cgpt")
+	return c.Client.Do(req)
 }
