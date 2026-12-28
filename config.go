@@ -16,12 +16,13 @@ import (
 var defaultBackend = "anthropic" // Configurable via 'CGPT_BACKEND" (or via configuration files).
 
 var defaultModels = map[string]string{
-	"anthropic":  "claude-sonnet-4-20250514",
-	"openai":     "gpt-5",
-	"openrouter": "anthropic/claude-sonnet-4",
-	"ollama":     "gpt-oss",
-	"googleai":   "gemini-2.5-pro",
-	"dummy":      "dummy",
+	"anthropic":     "claude-sonnet-4-20250514",
+	"openai":        "gpt-5",
+	"openrouter":    "anthropic/claude-sonnet-4",
+	"trustedrouter": "anthropic/claude-sonnet-4.6",
+	"ollama":        "gpt-oss",
+	"googleai":      "gemini-2.5-pro",
+	"dummy":         "dummy",
 }
 
 // modelPatterns maps model name patterns to their corresponding backends
@@ -36,6 +37,10 @@ var modelPatterns = map[string]string{
 	"perplexity/": "openrouter",
 	"deepmind/":   "openrouter",
 	"nvidia/":     "openrouter",
+
+	// TrustedRouter's own models. Its other models share the provider/model
+	// format above, so they need an explicit --backend=trustedrouter.
+	"trustedrouter/": "trustedrouter",
 
 	// Anthropic models
 	"claude": "anthropic",
@@ -165,10 +170,11 @@ type Config struct {
 
 	Debug bool `yaml:"debug"`
 
-	OpenAIAPIKey     string `yaml:"openaiAPIKey"`
-	OpenRouterAPIKey string `yaml:"openrouterAPIKey"`
-	AnthropicAPIKey  string `yaml:"anthropicAPIKey"`
-	GoogleAPIKey     string `yaml:"googleAPIKey"`
+	OpenAIAPIKey        string `yaml:"openaiAPIKey"`
+	OpenRouterAPIKey    string `yaml:"openrouterAPIKey"`
+	TrustedRouterAPIKey string `yaml:"trustedrouterAPIKey"`
+	AnthropicAPIKey     string `yaml:"anthropicAPIKey"`
+	GoogleAPIKey        string `yaml:"googleAPIKey"`
 
 	// Prompt caching (works with multiple backends)
 	PromptCaching bool `yaml:"promptCaching"`
@@ -190,11 +196,12 @@ func (c *Config) ValidateThinkingConfig() []string {
 
 	// Define which backends support reasoning/thinking
 	reasoningBackends := map[string]string{
-		"anthropic":  "Extended Thinking",
-		"openai":     "Reasoning Tokens (o1+ models)",
-		"googleai":   "Thinking Budget (Gemini 2.5+ models)",
-		"openrouter": "Reasoning Tokens (provider-dependent)",
-		"ollama":     "Thinking Mode (DeepSeek-R1, QwQ, etc.)",
+		"anthropic":     "Extended Thinking",
+		"openai":        "Reasoning Tokens (o1+ models)",
+		"googleai":      "Thinking Budget (Gemini 2.5+ models)",
+		"openrouter":    "Reasoning Tokens (provider-dependent)",
+		"trustedrouter": "Reasoning Tokens (provider-dependent)",
+		"ollama":        "Thinking Mode (DeepSeek-R1, QwQ, etc.)",
 	}
 
 	if hasThinking {
@@ -404,6 +411,7 @@ func setupViper(v *viper.Viper, flagSet *pflag.FlagSet) {
 	v.AutomaticEnv()
 	v.BindEnv("openaiAPIKey", "OPENAI_API_KEY")
 	v.BindEnv("openrouterAPIKey", "OPENROUTER_API_KEY")
+	v.BindEnv("trustedrouterAPIKey", "TRUSTEDROUTER_API_KEY")
 	v.BindEnv("anthropicAPIKey", "ANTHROPIC_API_KEY")
 	v.BindEnv("googleAPIKey", "GOOGLE_API_KEY")
 	v.BindEnv("promptCaching", "PROMPT_CACHING", "ANTHROPIC_ENABLE_PROMPT_CACHING")
